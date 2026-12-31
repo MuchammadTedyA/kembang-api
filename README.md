@@ -11,12 +11,12 @@ In Windows PowerShell use `curl.exe`, because plain `curl` is a different comman
 | Param | Range | Default |
 |---|---|---|
 | `w` | 40-120 columns | 80 |
-| `h` | 20-50 rows | 28 |
+| `h` | 20-50 rows | 24 |
 | `fps` | 1-24 | 15 |
 | `frames` | 0-720; 0 streams for 30 seconds, the longest allowed, 1 returns a still flower | 0 |
 | `color` | `pink`, `red`, `yellow`, `blue` | `pink` |
 
-The default size fits a new Windows terminal window (120x30). The server can't see your window size, and a flower taller than the window scrolls instead of animating. For a bigger flower, maximize the window and pass a bigger `h`, for example `?w=120&h=50`.
+The default size fits a new terminal window on Windows, macOS and Linux (80x24 or bigger). The server can't see your window size, and a flower taller than the window scrolls instead of animating. For a bigger flower, maximize the window and pass a bigger `h`, for example `?w=120&h=50`.
 
 ## Run it on your computer
 
