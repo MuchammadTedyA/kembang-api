@@ -1,44 +1,36 @@
 # Kembang API
 
-A big ASCII flower that blooms and sways in your terminal. Go standard library only.
+A big ASCII flower that blooms and sways in your terminal. Built for Vercel, with no dependencies.
 
 ```
-go run .
-curl.exe -N localhost:8080/api/kembang
+curl -N https://<your-app>.vercel.app/api/kembang
 ```
 
-On macOS and Linux use `curl`. In Windows PowerShell, plain `curl` is a different command. Press Ctrl+C to stop.
-
-In a terminal, the server can't see the window size, and a flower bigger than the window scrolls instead of animating. To fit it to the window in PowerShell:
-
-```powershell
-$s = $Host.UI.RawUI.WindowSize
-$w = [Math]::Min(200, $s.Width); $h = [Math]::Min(80, $s.Height)
-curl.exe -N "localhost:8080/api/kembang?w=$w&h=$h"
-```
+In Windows PowerShell use `curl.exe`, because plain `curl` is a different command. Press Ctrl+C to stop.
 
 | Param | Range | Default |
 |---|---|---|
 | `w` | 40-200 columns | 80 |
 | `h` | 20-80 rows | 40 |
 | `fps` | 1-30 | 15 |
-| `frames` | 0-9000; 0 streams for up to 5 minutes, 1 returns a still flower | 0 |
+| `frames` | 0-9000; 0 streams for almost 5 minutes, 1 returns a still flower | 0 |
 | `color` | `pink`, `red`, `yellow`, `blue` | `pink` |
 
-`GET /healthz` returns `ok`. The server allows 20 streams at once, then answers 503, and 3 per visitor, then answers 429.
+The server can't see your window size, and a flower taller than the window scrolls instead of animating. Make the window bigger or pass a smaller `h`.
 
-It listens on `127.0.0.1:8080`. Set the `ADDR` environment variable to change that, for example `0.0.0.0:8080` to accept other machines. If only `PORT` is set, as on most hosting platforms, it accepts connections from anywhere on that port.
+## Run it on your computer
 
-## Deploy on Render
+Needs Node 24.
 
-Create a **Web Service** from this repository with these settings:
+```
+npm run dev
+curl -N localhost:3000/api/kembang
+npm test
+```
 
-| Setting | Value |
-|---|---|
-| Language | Go |
-| Build command | `go build -o app .` |
-| Start command | `./app` |
-| Health check path | `/healthz` |
-| Instance type | Free |
+## Files
 
-Then run `curl -N https://<your-app>.onrender.com/api/kembang` (`curl.exe` in PowerShell). A free service sleeps when nobody uses it, so the first request can take about a minute.
+- `lib/flower.js` draws one frame.
+- `api/kembang.js` is the API that Vercel runs.
+- `dev.js` runs the API locally.
+- `go/` holds the original Go version. Vercel ignores it.
