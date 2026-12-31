@@ -29,7 +29,7 @@ test('a single frame is plain text without cursor codes', async () => {
 });
 
 test('a stream ends after the requested frames', async () => {
-  const body = await get('?frames=3&fps=30').text();
+  const body = await get('?frames=3&fps=24').text();
   assert.equal(count(body, '\x1b[H'), 3);
   assert.equal(count(body, '\x1b[2J'), 1);
 });
@@ -43,7 +43,7 @@ test('frames are spaced over time', async () => {
 
 test('bad params get a 400 that never repeats the input', async () => {
   for (const q of [
-    'w=39', 'w=201', 'h=19', 'h=81', 'fps=0', 'fps=31', 'frames=-1', 'frames=9001', 'w=abc', 'w=',
+    'w=39', 'w=121', 'h=19', 'h=51', 'fps=0', 'fps=25', 'frames=-1', 'frames=721', 'w=abc', 'w=',
     'w=1e2', 'w=0x50', 'w=80.5', 'w=99999999999999999999', 'color=green', 'color=', 'color=toString',
     'color=%1b[2J',
   ]) {
@@ -65,7 +65,7 @@ test('an aborted request ends the stream', { timeout: 5000 }, async () => {
 
 test('works over HTTP, and a disconnect does no harm', { timeout: 10000 }, async () => {
   const viewer = new AbortController();
-  const res = await fetch(base + '?fps=30', { signal: viewer.signal });
+  const res = await fetch(base + '?fps=24', { signal: viewer.signal });
   await res.body.getReader().read();
   viewer.abort();
   assert.equal((await fetch(base + '?frames=2')).status, 200);

@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/kembang.js": { "maxDuration": 300, "supportsCancellation": true }
+    "api/kembang.js": { "maxDuration": 40, "supportsCancellation": true }
   }
 }

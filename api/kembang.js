@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BLOOM_TIME, PALETTES, render } from '../lib/flower.js';
 
-// Vercel stops a function after 300 seconds, so finish cleanly before that.
-const MAX_SECONDS = 290;
+// These limits, and the ones in NUMBERS, protect the free Vercel quota.
+const MAX_SECONDS = 30;
 
 const CLEAR_SCREEN = '\x1b[2J';
 const CURSOR_HOME = '\x1b[H';
@@ -14,10 +14,10 @@ const HEADERS = {
 };
 
 const NUMBERS = {
-  w: { min: 40, max: 200, fallback: 80 },
-  h: { min: 20, max: 80, fallback: 28 }, // fits a new 120x30 Windows terminal
-  fps: { min: 1, max: 30, fallback: 15 },
-  frames: { min: 0, max: 9000, fallback: 0 },
+  w: { min: 40, max: 120, fallback: 80 },
+  h: { min: 20, max: 50, fallback: 28 }, // fits a new 120x30 Windows terminal
+  fps: { min: 1, max: 24, fallback: 15 },
+  frames: { min: 0, max: 720, fallback: 0 },
 };
 
 export function GET(request) {
