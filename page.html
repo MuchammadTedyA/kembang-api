@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kembang</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0f0d; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; }
+  #note {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    padding: 8px 14px; border: 1px solid #5b6b60; border-radius: 6px;
+    background: #0c0f0d; color: #dfe8e1; font: 15px ui-monospace, Consolas, monospace;
+  }
+  button#note { cursor: pointer; }
+  #note[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="flower" role="img" aria-label="A big ASCII flower swaying on its stem"></canvas>
+<button id="note" hidden></button>
+<script>
+const HOME = '\x1b[H', CLEAR = '\x1b[2J';
+const FONT = 'ui-monospace, Consolas, Menlo, "DejaVu Sans Mono", monospace';
+const canvas = document.getElementById('flower');
+const note = document.getElementById('note');
+const ctx = canvas.getContext('2d');
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+// This page's own query string is passed on, so ?color=blue works here too.
+const query = new URLSearchParams(location.search);
+if (!query.has('h')) query.set('h', 60);
+if (!query.has('w')) {
+  // Cells are twice as tall as wide, so this fills the window's shape.
+  query.set('w', clamp(Math.round(query.get('h') * 2 * innerWidth / innerHeight), 40, 200));
+}
+if (!query.has('frames') && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  query.set('frames', 1);
+}
+const cols = Number(query.get('w')), rows = Number(query.get('h'));
+
+let cell = 0, lastFrame = '';
+
+function resize() {
+  const dpr = devicePixelRatio || 1;
+  cell = Math.min(innerWidth / cols, innerHeight / (rows * 2));
+  canvas.style.width = cell * cols + 'px';
+  canvas.style.height = cell * rows * 2 + 'px';
+  canvas.width = Math.round(cell * cols * dpr);
+  canvas.height = Math.round(cell * rows * 2 * dpr);
+  ctx.scale(dpr, dpr);
+  // Pick the font size whose characters are exactly one cell wide.
+  ctx.font = '100px ' + FONT;
+  ctx.font = 100 * cell / ctx.measureText('0').width + 'px ' + FONT;
+  ctx.textBaseline = 'middle';
+  draw(lastFrame);
+}
+
+// The server only uses the 6x6x6 color cube of the 256-color palette.
+function cubeColor(code) {
+  const n = code - 16, level = v => v ? 55 + v * 40 : 0;
+  return `rgb(${level(Math.floor(n / 36))},${level(Math.floor(n / 6) % 6)},${level(n % 6)})`;
+}
+
+function draw(frame) {
+  lastFrame = frame;
+  ctx.clearRect(0, 0, cell * cols, cell * rows * 2);
+  frame.split('\n').forEach((line, row) => {
+    let col = 0;
+    // Odd parts are color codes, even parts are the text between them.
+    line.split(/\x1b\[([0-9;]*)m/).forEach((part, i) => {
+      if (i % 2) {
+        const code = part.match(/^38;5;(\d+)$/);
+        if (code) ctx.fillStyle = cubeColor(Number(code[1]));
+        return;
+      }
+      if (part.trim()) ctx.fillText(part, col * cell, (row * 2 + 1) * cell);
+      col += part.length;
+    });
+  });
+}
+
+function show(text) {
+  note.textContent = text;
+  note.hidden = false;
+}
+
+async function play() {
+  note.hidden = true;
+  try {
+    const res = await fetch(location.pathname + '?' + query, { headers: { Accept: 'text/plain' } });
+    if (!res.ok) {
+      show((await res.text()).trim() + ' (click to retry)');
+      return;
+    }
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += value;
+      // A frame is complete once the next one starts. Draw only the newest.
+      const end = buffer.lastIndexOf(HOME);
+      if (end > 0) {
+        const start = buffer.lastIndexOf(HOME, end - 1);
+        if (start >= 0) draw(buffer.slice(start + HOME.length, end));
+        buffer = buffer.slice(end);
+      }
+    }
+    draw(buffer.replace(CLEAR, '').replace(HOME, ''));
+    if (query.get('frames') !== '1') show('Click to bloom again');
+  } catch {
+    show('Lost the connection. Click to retry');
+  }
+}
+
+note.addEventListener('click', play);
+addEventListener('resize', resize);
+resize();
+play();
+</script>
+</body>
+</html>
