@@ -15,7 +15,7 @@ const HEADERS = {
 
 const NUMBERS = {
   w: { min: 40, max: 200, fallback: 80 },
-  h: { min: 20, max: 80, fallback: 40 },
+  h: { min: 20, max: 80, fallback: 28 }, // fits a new 120x30 Windows terminal
   fps: { min: 1, max: 30, fallback: 15 },
   frames: { min: 0, max: 9000, fallback: 0 },
 };

@@ -71,3 +71,9 @@ test('works over HTTP, and a disconnect does no harm', { timeout: 10000 }, async
   assert.equal((await fetch(base + '?frames=2')).status, 200);
   assert.equal((await fetch(base, { method: 'POST' })).status, 405);
 });
+
+test('the default size fits a new 120x30 terminal window', async () => {
+  const lines = (await get('?frames=1').text()).replace(/\x1b\[[0-9;]*m/g, '').trimEnd().split('\n');
+  assert.ok(lines.length < 30, `${lines.length} rows`);
+  assert.ok(lines.every((l) => l.length <= 120));
+});
